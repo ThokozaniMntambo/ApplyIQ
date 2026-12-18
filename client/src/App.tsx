@@ -3,7 +3,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Landing from "./Components/Pages/Landing";
 import Dashboard from "./Components/Pages/Dashboard";
 import Login from "./Components/Pages/Login";
-import Register from "./Components/Pages/Register";
+
 import Navbar from "./Components/Navbar";
 import ProtectedRoute from "./Components/ProtectedRoute";
 
@@ -15,7 +15,7 @@ const App = () => {
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
+          <Route path="/register" element={<Login register />} />
           <Route
             path="/dashboard"
             element={
