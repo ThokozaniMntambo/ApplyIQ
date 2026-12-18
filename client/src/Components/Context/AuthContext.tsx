@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from "react";
+import { useCallback, createContext, useContext, useState } from "react";
 import type { ReactNode } from "react";
 
 interface User {
@@ -6,6 +6,7 @@ interface User {
   name: string;
   email: string;
   token: string;
+  demo?: boolean;
 }
 
 interface AuthContextType {
@@ -18,19 +19,26 @@ const AuthContext = createContext<AuthContextType | null>(null);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(() => {
-    const saved = localStorage.getItem("applyiq_user");
+    const saved =
+      sessionStorage.getItem("applyiq_user") ??
+      localStorage.getItem("applyiq_user");
     return saved ? JSON.parse(saved) : null;
   });
 
   const login = (userData: User) => {
     setUser(userData);
-    localStorage.setItem("applyiq_user", JSON.stringify(userData));
+    sessionStorage.removeItem("applyiq_user");
+    (userData.demo ? sessionStorage : localStorage).setItem(
+      "applyiq_user",
+      JSON.stringify(userData),
+    );
   };
 
-  const logout = () => {
+  const logout = useCallback(() => {
     setUser(null);
+    sessionStorage.removeItem("applyiq_user");
     localStorage.removeItem("applyiq_user");
-  };
+  }, []);
 
   return (
     <AuthContext.Provider value={{ user, login, logout }}>
@@ -39,6 +47,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   );
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) throw new Error("useAuth must be used within AuthProvider");

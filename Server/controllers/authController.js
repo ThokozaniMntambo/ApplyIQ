@@ -7,6 +7,8 @@ const registerUser = async (req, res) => {
   try {
     const { name, email, password } = req.body;
 
+    if (email.trim().toLowerCase() === require("../config/demo").email)
+      return res.status(403).json({ message: "Reserved email." });
     // Check if user already exists
     const userExists = await User.findOne({ email });
     if (userExists) {
@@ -26,7 +28,7 @@ const registerUser = async (req, res) => {
 
     // Generate token
     const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
-      expiresIn: "30d",
+      expiresIn: "1d",
     });
 
     res.status(201).json({
@@ -36,7 +38,7 @@ const registerUser = async (req, res) => {
       token,
     });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: "Authentication failed. Please retry." });
   }
 };
 
@@ -57,9 +59,11 @@ const loginUser = async (req, res) => {
       return res.status(400).json({ message: "Invalid credentials" });
     }
 
+    if (String(user._id) === require("../config/demo")._id)
+      return require("../demo").start(req, res);
     // Generate token
     const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
-      expiresIn: "30d",
+      expiresIn: "1d",
     });
 
     res.status(200).json({
@@ -69,7 +73,7 @@ const loginUser = async (req, res) => {
       token,
     });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: "Authentication failed. Please retry." });
   }
 };
 
